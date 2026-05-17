@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vidyarthi-Bus | School Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5C6BC0;
+            --primary-dark: #3949AB;
+            --accent: #FF7043;
+            --bg: #F8F9FE;
+            --surface: #FFFFFF;
+            --text-main: #1A1C1E;
+            --text-sub: #6C727A;
+            --empty: #4CAF50;
+            --low: #8BC34A;
+            --moderate: #FF9800;
+            --high: #F44336;
+            --packed: #B71C1C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Phone Frame */
+        #phone-container {
+            width: 380px;
+            height: 760px;
+            background: var(--bg);
+            border-radius: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 8px solid #222;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Splash Screen */
+        #splash {
+            position: absolute;
+            inset: 0;
+            background: var(--primary-dark);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .splash-logo {
+            font-size: 80px;
+            background: rgba(255,255,255,0.1);
+            width: 140px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            margin-bottom: 24px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        #splash h1 { color: white; font-size: 32px; margin-bottom: 8px; }
+        #splash p { color: rgba(255,255,255,0.7); font-size: 16px; }
+
+        /* Main Content */
+        #app-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: var(--primary);
+            padding: 32px 20px 20px 20px;
+            color: white;
+            border-radius: 0 0 24px 24px;
+        }
+
+        header h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+        header p { opacity: 0.8; font-size: 13px; margin-top: 4px; }
+
+        .search-bar {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            border: none;
+            width: 100%;
+            color: white;
+            outline: none;
+        }
+        .search-bar::placeholder { color: rgba(255,255,255,0.7); }
+
+        /* Route Cards */
+        .route-list { padding: 16px; }
+        .route-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .route-card:active { transform: scale(0.97); }
+
+        .route-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .route-name { font-weight: 600; font-size: 17px; color: var(--text-main); }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.empty { background: #E8F5E9; color: #2E7D32; }
+        .badge.moderate { background: #FFF3E0; color: #E65100; }
+        .badge.high { background: #FFEBEE; color: #B71C1C; }
+
+        .route-info { font-size: 14px; color: var(--text-sub); display: flex; align-items: center; gap: 8px; }
+        .route-time { color: var(--primary); font-weight: 500; margin-top: 6px; }
+
+        .progress-track {
+            height: 6px;
+            background: #EEE;
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+        .progress-fill { height: 100%; border-radius: 3px; }
+
+        /* Form Styles */
+        .form-container {
+            padding: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #DDD;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(92, 107, 192, 0.3);
+        }
+
+        .add-btn-small {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Detail View */
+        #detail-view {
+            position: absolute;
+            inset: 0;
+            background: var(--bg);
+            z-index: 50;
+            transform: translateX(100%);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-header {
+            padding: 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .back-btn { font-size: 24px; cursor: pointer; }
+
+        .meter-container {
+            margin: 32px 20px;
+            background: white;
+            border-radius: 32px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+        }
+
+        .meter-circle {
+            width: 220px;
+            height: 220px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .meter-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .meter-bg { fill: none; stroke: #EEE; stroke-width: 12; }
+        .meter-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 565;
+            stroke-dashoffset: 565;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s;
+        }
+
+        .meter-value { position: absolute; font-size: 48px; font-weight: 700; color: var(--text-main); top: 75px; }
+        .meter-label { position: absolute; font-size: 14px; color: var(--text-sub); top: 135px; }
+
+        .report-btn {
+            position: absolute;
+            bottom: 100px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(92, 107, 192, 0.4);
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Bottom Sheet */
+        #bottom-sheet-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        #bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 32px 32px 0 0;
+            padding: 24px;
+            z-index: 201;
+            transform: translateY(100%);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .handle {
+            width: 40px;
+            height: 4px;
+            background: #DDD;
+            border-radius: 2px;
+            margin: 0 auto 24px auto;
+        }
+
+        .sheet-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .sheet-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 24px; }
+
+        .level-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .level-btn:active { opacity: 0.7; }
+
+        /* Navigation */
+        nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: white;
+            border-top: 1px solid #EEE;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px;
+        }
+
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-sub); gap: 4px; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 20px; }
+        .nav-label { font-size: 11px; font-weight: 500; }
+
+        /* Hidden helpers */
+        .app-page { display: none; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 80px; }
+        .show { display: flex !important; transform: none !important; opacity: 1 !important; pointer-events: all !important; }
+        .nav-item { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="phone-container">
+        <!-- Language Selector -->
+        <div style="position: absolute; top: 10px; right: 10px; z-index: 1000; display: flex; gap: 4px;">
+            <button class="add-btn-small" onclick="setLanguage('en')" style="background: rgba(0,0,0,0.3); padding: 4px 8px;">EN</button>
+            <button class="add-btn-small" onclick="setLanguage('hi')" style="background: rgba(0,0,0,0.3); padding: 4px 8px;">HI</button>
+            <button class="add-btn-small" onclick="setLanguage('kn')" style="background: rgba(0,0,0,0.3); padding: 4px 8px;">KN</button>
+        </div>
+
+        <!-- Splash -->
+        <div id="splash">
+            <div class="splash-logo">🏫</div>
+            <h1>Vidyarthi-Bus</h1>
+            <p>School Student Safety First</p>
+        </div>
+
+        <!-- School Selection Content -->
+        <div id="school-select-content" class="app-page show">
+            <header>
+                <h2>🔍 Find Your School</h2>
+                <p>Search and select your school to view routes</p>
+                <input type="text" class="search-bar" placeholder="🔍 Search school name…" oninput="filterSchools(this.value)">
+            </header>
+            
+            <div class="route-list" id="school-list">
+                <div class="route-card" onclick="selectSchool('Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Springdale High School</div>
+                        <div class="badge empty">Active</div>
+                    </div>
+                    <div class="route-info">📍 Sector 4, North City</div>
+                </div>
+
+                <div class="route-card" onclick="selectSchool('St. Peters Academy')">
+                    <div class="route-header">
+                        <div class="route-name">St. Peters Academy</div>
+                        <div class="badge empty">Active</div>
+                    </div>
+                    <div class="route-info">📍 Riverside Drive</div>
+                </div>
+
+                <div class="route-card" onclick="selectSchool('Green Valley Intl')">
+                    <div class="route-header">
+                        <div class="route-name">Green Valley International</div>
+                        <div class="badge moderate">Waitlist</div>
+                    </div>
+                    <div class="route-info">📍 Old Town Road</div>
+                </div>
+            </div>
+            
+            <div style="padding: 20px; text-align: center;">
+                <p style="font-size: 14px; color: var(--text-sub);">Don't see your school?</p>
+                <button onclick="switchTab('add')" style="background: none; border: none; color: var(--primary); font-weight: 700; cursor: pointer; margin-top: 8px;">+ Add New School</button>
+            </div>
+        </div>
+
+        <!-- Main Content (Routes) -->
+        <div id="routes-content" class="app-page">
+            <header>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 id="current-school-name">🏫 Springdale High</h2>
+                    <span onclick="switchTab('school-select')" style="font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 6px; cursor: pointer;">Change</span>
+                </div>
+                <p>Student Bus Routes - Morning Shift</p>
+                <input type="text" class="search-bar" placeholder="🔍 Search routes by area…" oninput="filterRoutes(this.value)">
+            </header>
+
+            <div class="route-list">
+                <div class="route-card" onclick="openDetail('Bus 101 – Green Park', 40, 'Green Park', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 101 – Green Park</div>
+                        <div class="badge empty">🟢 Empty</div>
+                    </div>
+                    <div class="route-info">Green Park Main → Springdale High</div>
+                    <div class="route-time">🕐 7:30 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 40%; background: var(--empty);"></div>
+                    </div>
+                </div>
+
+                <div class="route-card" onclick="openDetail('Bus 102 – Sector 4', 70, 'Sector 4', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 102 – Sector 4</div>
+                        <div class="badge moderate">🟠 Moderate</div>
+                    </div>
+                    <div class="route-info">Sector 4 Cross → Springdale High</div>
+                    <div class="route-time">🕐 7:45 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 70%; background: var(--moderate);"></div>
+                    </div>
+                </div>
+
+                <div class="route-card" onclick="openDetail('Bus 104 – Old Town', 90, 'Old Town', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 104 – Old Town</div>
+                        <div class="badge high">🔴 High</div>
+                    </div>
+                    <div class="route-info">Old Town Market → Springdale High</div>
+                    <div class="route-time">🕐 6:30 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 90%; background: var(--high);"></div>
+                    </div>
+                </div>
+
+                <div class="route-card" onclick="openDetail('Bus 105 – Rajaji Circle', 30, 'Rajaji Circle', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 105 – Rajaji Circle</div>
+                        <div class="badge empty">🟢 Empty</div>
+                    </div>
+                    <div class="route-info">Rajaji Circle → Springdale High</div>
+                    <div class="route-time">🕐 8:15 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 30%; background: var(--empty);"></div>
+                    </div>
+                </div>
+
+                <div class="route-card" onclick="openDetail('Bus 106 – HSR Block', 85, 'HSR Block', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 106 – HSR Block</div>
+                        <div class="badge high">🔴 High</div>
+                    </div>
+                    <div class="route-info">HSR Block C → Springdale High</div>
+                    <div class="route-time">🕐 7:00 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 85%; background: var(--high);"></div>
+                    </div>
+                </div>
+
+                <div class="route-card" onclick="openDetail('Bus 107 – Lake Side', 55, 'Lake Side', 'Springdale High')">
+                    <div class="route-header">
+                        <div class="route-name">Bus 107 – Lake Side</div>
+                        <div class="badge moderate">🟠 Moderate</div>
+                    </div>
+                    <div class="route-info">Lake Side Colony → Springdale High</div>
+                    <div class="route-time">🕐 8:45 AM</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: 55%; background: var(--moderate);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alternatives Content -->
+        <div id="alternatives-content" class="app-page">
+            <header>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>🚕 Alternatives</h2>
+                    <button class="add-btn-small" onclick="switchTab('add-service')">+ Add Service</button>
+                </div>
+                <p>Private transport for students</p>
+                <input type="text" class="search-bar" placeholder="🔍 Search Car/Auto…" oninput="filterAlternatives(this.value)">
+            </header>
+            
+            <div class="route-list" id="alternatives-list">
+                <div class="route-card" onclick="window.location.href='tel:9876543210'">
+                    <div class="route-header">
+                        <div class="route-name">Raju Auto Service</div>
+                        <div class="badge empty">Available</div>
+                    </div>
+                    <div class="route-info">Type: Auto Rickshaw</div>
+                    <div class="route-time">📞 9876543210</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 500;">Est. Fare: ₹80–100</div>
+                </div>
+
+                <div class="route-card" onclick="window.location.href='tel:9888888888'">
+                    <div class="route-header">
+                        <div class="route-name">Kiran Rickshaw</div>
+                        <div class="badge empty">Available</div>
+                    </div>
+                    <div class="route-info">Type: Auto Rickshaw</div>
+                    <div class="route-time">📞 9888888888</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 500;">Est. Fare: ₹70–90</div>
+                </div>
+
+                <div class="route-card" onclick="window.location.href='tel:9777777777'">
+                    <div class="route-header">
+                        <div class="route-name">Mahesh Private Car</div>
+                        <div class="badge moderate">In 5 mins</div>
+                    </div>
+                    <div class="route-info">Type: Private Car</div>
+                    <div class="route-time">📞 9777777777</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 500;">Est. Fare: ₹120–150</div>
+                </div>
+                
+                <div class="route-card" onclick="window.location.href='tel:9122334455'">
+                    <div class="route-header">
+                        <div class="route-name">City Car Service</div>
+                        <div class="badge empty">Available</div>
+                    </div>
+                    <div class="route-info">Type: Private Car</div>
+                    <div class="route-time">📞 9122334455</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 500;">Est. Fare: ₹100–130</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add School Content -->
+        <div id="add-school-content" class="app-page">
+            <header>
+                <h2>🆕 Add School</h2>
+                <p>Register your school for the app</p>
+            </header>
+            
+            <div class="form-container">
+                <div class="form-group">
+                    <label class="form-label">School Name</label>
+                    <input type="text" class="form-input" placeholder="e.g. St. Peters High School">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Number of Buses</label>
+                    <input type="number" class="form-input" placeholder="e.g. 15">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Areas Served (Localities)</label>
+                    <input type="text" class="form-input" placeholder="e.g. Sector 5, Riverside, Downtown">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Admin Email</label>
+                    <input type="email" class="form-input" placeholder="admin@school.edu">
+                </div>
+                <button class="submit-btn" onclick="submitAddSchool()">Register School</button>
+            </div>
+            
+            <div style="padding: 0 24px; margin-top: 20px;">
+                <p style="font-size: 13px; color: var(--text-sub); line-height: 1.5; text-align: center;">
+                    Once registered, our team will verify the details and add your school's routes to the app within 24 hours.
+                </p>
+            </div>
+        </div>
+
+        <!-- Add Service Content -->
+        <div id="add-service-content" class="app-page">
+            <header>
+                <h2>🚖 Register Driver</h2>
+                <p>Add your car or auto to our student network</p>
+            </header>
+            
+            <div class="form-container">
+                <div class="form-group">
+                    <label class="form-label">Service/Driver Name</label>
+                    <input type="text" id="driver-name" class="form-input" placeholder="e.g. Ramesh Auto">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vehicle Type</label>
+                    <select id="vehicle-type" class="form-input">
+                        <option value="Auto Rickshaw">Auto Rickshaw</option>
+                        <option value="Private Car">Private Car</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="driver-phone" class="form-input" placeholder="e.g. 9876543210">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estimated Fare</label>
+                    <input type="text" id="driver-fare" class="form-input" placeholder="e.g. ₹60–80">
+                </div>
+                <button class="submit-btn" onclick="submitAddService()">Join Network</button>
+            </div>
+            
+            <div style="padding: 0 24px; margin-top: 20px;">
+                <p style="font-size: 13px; color: var(--text-sub); line-height: 1.5; text-align: center;">
+                    Your number will be visible to students of selected schools for direct calling.
+                </p>
+            </div>
+        </div>
+
+        <!-- Detail View -->
+        <div id="detail-view">
+            <div class="detail-header">
+                <div class="back-btn" onclick="closeDetail()">←</div>
+                <h3 id="detail-title">Bus 101</h3>
+            </div>
+
+            <div class="meter-container">
+                <p style="color: var(--text-sub); margin-bottom: 20px; font-size: 14px;">Current Crowd Level</p>
+                <div class="meter-circle">
+                    <svg class="meter-svg" viewBox="0 0 200 200">
+                        <circle class="meter-bg" cx="100" cy="100" r="90" stroke-dasharray="424 141" stroke-dashoffset="-70" />
+                        <circle id="meter-fill" class="meter-fill" cx="100" cy="100" r="90" stroke-dasharray="424 141" stroke-dashoffset="424" />
+                    </svg>
+                    <div class="meter-value" id="meter-percent">0%</div>
+                    <div class="meter-label" id="meter-status">Empty</div>
+                </div>
+                <p id="report-count" style="margin-top: 24px; font-size: 13px; color: var(--text-sub);">5 student reports in last 1 hr</p>
+            </div>
+
+            <div style="padding: 0 20px;">
+                <button onclick="switchTab('alternatives')" style="width: 100%; padding: 16px; border-radius: 16px; border: 1px solid var(--primary); background: white; color: var(--primary); font-weight: 600;">🚕 View Private Transport</button>
+            </div>
+
+            <button class="report-btn" onclick="showSheet()">📢 Report Status</button>
+        </div>
+
+        <!-- Bottom Sheet -->
+        <div id="bottom-sheet-overlay" onclick="hideSheet()"></div>
+        <div id="bottom-sheet">
+            <div class="handle"></div>
+            <div class="sheet-title">Is the bus crowded?</div>
+            <div class="sheet-sub">Help fellow students by reporting the status</div>
+            
+            <button class="level-btn" style="background: #E8F5E9; color: #2E7D32;" onclick="submitReport(10, 'Empty', '#4CAF50')">🟢 Empty — Plenty of seats</button>
+            <button class="level-btn" style="background: #F9FBE7; color: #558B2F;" onclick="submitReport(30, 'Low', '#8BC34A')">🟡 Low — Some seats available</button>
+            <button class="level-btn" style="background: #FFF8E1; color: #E65100;" onclick="submitReport(55, 'Moderate', '#FF9800')">🟠 Moderate — Standing room</button>
+            <button class="level-btn" style="background: #FBE9E7; color: #BF360C;" onclick="submitReport(80, 'High', '#F44336')">🔴 High — Very crowded</button>
+            <button class="level-btn" style="background: #FFEBEE; color: #B71C1C;" onclick="submitReport(95, 'Packed', '#B71C1C')">⛔ Packed — No room at all</button>
+        </div>
+
+        <!-- Navigation -->
+        <nav>
+            <div id="nav-routes" class="nav-item active" onclick="switchTab('routes')">
+                <div class="nav-icon">🚌</div>
+                <div class="nav-label">Routes</div>
+            </div>
+            <div id="nav-alternatives" class="nav-item" onclick="switchTab('alternatives')">
+                <div class="nav-icon">🚕</div>
+                <div class="nav-label">Private</div>
+            </div>
+            <div id="nav-add" class="nav-item" onclick="switchTab('add')">
+                <div class="nav-icon">🏫</div>
+                <div class="nav-label">Join</div>
+            </div>
+        </nav>
+    </div>
+
+    <script>
+        // Language Translations
+        const translations = {
+            en: {
+                appTitle: 'Vidyarthi-Bus',
+                safetyFirst: 'School Student Safety First',
+                findSchool: 'Find Your School',
+                searchSchool: 'Search school name...',
+                noSchool: "Don't see your school?",
+                addNewSchool: '+ Add New School',
+                routes: 'Routes',
+                private: 'Private',
+                join: 'Join',
+                change: 'Change',
+                busRoutes: 'Student Bus Routes',
+                morningShift: 'Morning Shift',
+                searchRoutes: 'Search routes by area...',
+                alternatives: 'Alternatives',
+                privateTransport: 'Private transport for students',
+                searchCarAuto: 'Search Car/Auto...',
+                addService: '+ Add Service',
+                registerSchool: 'Add School',
+                registerSchoolSub: 'Register your school for the app',
+                schoolName: 'School Name',
+                numBuses: 'Number of Buses',
+                areasServed: 'Areas Served (Localities)',
+                adminEmail: 'Admin Email',
+                regBtn: 'Register School',
+                regSuccess: 'Success! Your school registration request has been submitted.',
+                verifyNote: 'Once registered, our team will verify the details and add your routes within 24 hours.',
+                registerDriver: 'Register Driver',
+                registerDriverSub: 'Add your car or auto to our student network',
+                driverName: 'Service/Driver Name',
+                vehicleType: 'Vehicle Type',
+                phone: 'Phone Number',
+                estFare: 'Estimated Fare',
+                joinNet: 'Join Network',
+                visibilityNote: 'Your number will be visible to students for direct calling.',
+                bus: 'Bus',
+                empty: 'Empty',
+                moderate: 'Moderate',
+                high: 'High',
+                packed: 'Packed',
+                available: 'Available',
+                in5mins: 'In 5 mins',
+                busy: 'Busy',
+                reportStatus: 'Report Status',
+                howCrowded: 'Is the bus crowded?',
+                helpStudents: 'Help fellow students by reporting the status',
+                thanksReport: 'Thanks! Your student report has been submitted.',
+                lastReport: 'student reports in last 1 hr',
+                type: 'Type',
+                auto: 'Auto Rickshaw',
+                car: 'Private Car',
+                added: 'Added',
+                active: 'Active',
+                waitlist: 'Waitlist',
+                pending: 'Pending Verification',
+                crowdLevel: 'Current Crowd Level',
+                viewPrivate: 'View Private Transport',
+                reportStatusBtn: '📢 Report Status',
+                emptySeats: '🟢 Empty — Plenty of seats',
+                lowSeats: '🟡 Low — Some seats available',
+                modStanding: '🟠 Moderate — Standing room',
+                highCrowded: '🔴 High — Very crowded',
+                packedNoRoom: '⛔ Packed — No room at all'
+            },
+            hi: {
+                appTitle: 'विद्यार्थी-बस',
+                safetyFirst: 'स्कूली छात्रों की सुरक्षा पहले',
+                findSchool: 'अपना स्कूल चुनें',
+                searchSchool: 'स्कूल का नाम खोजें...',
+                noSchool: "अपना स्कूल नहीं दिख रहा?",
+                addNewSchool: '+ नया स्कूल जोड़ें',
+                routes: 'रूट',
+                private: 'प्राइवेट',
+                join: 'जुड़ें',
+                change: 'बदलें',
+                busRoutes: 'छात्र बस रूट',
+                morningShift: 'सुबह की पाली',
+                searchRoutes: 'क्षेत्र के अनुसार रूट खोजें...',
+                alternatives: 'विकल्प',
+                privateTransport: 'छात्रों के लिए प्राइवेट वाहन',
+                searchCarAuto: 'कार/ऑटो खोजें...',
+                addService: '+ सेवा जोड़ें',
+                registerSchool: 'स्कूल जोड़ें',
+                registerSchoolSub: 'ऐप के लिए अपने स्कूल को पंजीकृत करें',
+                schoolName: 'स्कूल का नाम',
+                numBuses: 'बसों की संख्या',
+                areasServed: 'सेवा क्षेत्र (इलाके)',
+                adminEmail: 'एडमिन ईमेल',
+                regBtn: 'स्कूल पंजीकृत करें',
+                regSuccess: 'सफलता! आपका स्कूल पंजीकरण अनुरोध सबमिट कर दिया गया है।',
+                verifyNote: 'एक बार पंजीकृत होने के बाद, हमारी टीम विवरणों को सत्यापित करेगी और 24 घंटों के भीतर आपके रूट जोड़ देगी।',
+                registerDriver: 'ड्राइवर पंजीकरण',
+                registerDriverSub: 'हमारे छात्र नेटवर्क में अपनी कार या ऑटो जोड़ें',
+                driverName: 'सेवा/ड्राइवर का नाम',
+                vehicleType: 'वाहन का प्रकार',
+                phone: 'फ़ोन नंबर',
+                estFare: 'अनुमानित किराया',
+                joinNet: 'नेटवर्क से जुड़ें',
+                visibilityNote: 'आपका नंबर सीधे कॉल करने के लिए छात्रों को दिखाई देगा।',
+                bus: 'बस',
+                empty: 'खाली',
+                moderate: 'मध्यम',
+                high: 'भीड़',
+                packed: 'भरा हुआ',
+                available: 'उपलब्ध',
+                in5mins: '5 मिनट में',
+                busy: 'व्यस्त',
+                reportStatus: 'स्थिति की रिपोर्ट करें',
+                howCrowded: 'क्या बस में भीड़ है?',
+                helpStudents: 'स्थिति की रिपोर्ट करके साथी छात्रों की मदद करें',
+                thanksReport: 'धन्यवाद! आपकी छात्र रिपोर्ट सबमिट कर दी गई है।',
+                lastReport: 'पिछले 1 घंटे में छात्र रिपोर्ट',
+                type: 'प्रकार',
+                auto: 'ऑटो रिक्शा',
+                car: 'प्राइवेट कार',
+                added: 'जुड़ा हुआ',
+                active: 'सक्रिय',
+                waitlist: 'प्रतीक्षा सूची',
+                pending: 'सत्यापन लंबित',
+                crowdLevel: 'वर्तमान भीड़ स्तर',
+                viewPrivate: 'प्राइवेट वाहन देखें',
+                reportStatusBtn: '📢 स्थिति की रिपोर्ट करें',
+                emptySeats: '🟢 खाली — पर्याप्त सीटें',
+                lowSeats: '🟡 कम — कुछ सीटें उपलब्ध',
+                modStanding: '🟠 मध्यम — खड़े होने की जगह',
+                highCrowded: '🔴 अधिक — बहुत भीड़',
+                packedNoRoom: '⛔ भरा हुआ — बिल्कुल जगह नहीं'
+            },
+            kn: {
+                appTitle: 'ವಿದ್ಯಾರ್ಥಿ-ಬಸ್',
+                safetyFirst: 'ಶಾಲಾ ವಿದ್ಯಾರ್ಥಿಗಳ ಸುರಕ್ಷತೆಗೆ ಮೊದಲ ಆದ್ಯತೆ',
+                findSchool: 'ನಿಮ್ಮ ಶಾಲೆಯನ್ನು ಹುಡುಕಿ',
+                searchSchool: 'ಶಾಲೆಯ ಹೆಸರನ್ನು ಹುಡುಕಿ...',
+                noSchool: "ನಿಮ್ಮ ಶಾಲೆಯು ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲವೇ?",
+                addNewSchool: '+ ಹೊಸ ಶಾಲೆಯನ್ನು ಸೇರಿಸಿ',
+                routes: 'ಮಾರ್ಗಗಳು',
+                private: 'ಖಾಸಗಿ',
+                join: 'ಸೇರಿ',
+                change: 'ಬದಲಾಯಿಸಿ',
+                busRoutes: 'ವಿದ್ಯಾರ್ಥಿ ಬಸ್ ಮಾರ್ಗಗಳು',
+                morningShift: 'ಬೆಳಗಿನ ಪಾಳಿ',
+                searchRoutes: 'ಪ್ರದೇಶದ ಮೂಲಕ ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ...',
+                alternatives: 'ಪರ್ಯಾಯಗಳು',
+                privateTransport: 'ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಖಾಸಗಿ ಸಾರಿಗೆ',
+                searchCarAuto: 'ಕಾರ್/ಆಟೋ ಹುಡುಕಿ...',
+                addService: '+ ಸೇವೆ ಸೇರಿಸಿ',
+                registerSchool: 'ಶಾಲೆಯನ್ನು ಸೇರಿಸಿ',
+                registerSchoolSub: 'ಅಪ್ಲಿಕೇಶನ್ಗಾಗಿ ನಿಮ್ಮ ಶಾಲೆಯನ್ನು ನೋಂದಾಯಿಸಿ',
+                schoolName: 'ಶಾಲೆಯ ಹೆಸರು',
+                numBuses: 'ಬಸ್ಸುಗಳ ಸಂಖ್ಯೆ',
+                areasServed: 'ಸೇವೆಯ ಪ್ರದೇಶಗಳು',
+                adminEmail: 'ಅಡ್ಮಿನ್ ಇಮೇಲ್',
+                regBtn: 'ಶಾಲೆಯನ್ನು ನೋಂದಾಯಿಸಿ',
+                regSuccess: 'ಯಶಸ್ಸು! ನಿಮ್ಮ ಶಾಲೆಯ ನೋಂದಣಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ.',
+                verifyNote: 'ನೋಂದಾಯಿಸಿದ ನಂತರ, ನಮ್ಮ ತಂಡವು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ ಮತ್ತು 24 ಗಂಟೆಗಳ ಒಳಗೆ ನಿಮ್ಮ ಮಾರ್ಗಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ.',
+                registerDriver: 'ಚಾಲಕರ ನೋಂದಣಿ',
+                registerDriverSub: 'ನಮ್ಮ ವಿದ್ಯಾರ್ಥಿ ಜಾಲಕ್ಕೆ ನಿಮ್ಮ ಕಾರ್ ಅಥವಾ ಆಟೋವನ್ನು ಸೇರಿಸಿ',
+                driverName: 'ಸೇವೆ/ಚಾಲಕನ ಹೆಸರು',
+                vehicleType: 'ವಾಹನದ ವಿಧ',
+                phone: 'ಫೋನ್ ಸಂಖ್ಯೆ',
+                estFare: 'ಅಂದಾಜು ಬಾಡಿಗೆ',
+                joinNet: 'ಜಾಲಕ್ಕೆ ಸೇರಿ',
+                visibilityNote: 'ನೇರ ಕರೆಗಾಗಿ ನಿಮ್ಮ ಸಂಖ್ಯೆಯು ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಗೋಚರಿಸುತ್ತದೆ.',
+                bus: 'ಬಸ್',
+                empty: 'ಖಾಲಿ',
+                moderate: 'ಮಧ್ಯಮ',
+                high: 'ಹೆಚ್ಚು',
+                packed: 'ತುಂಬಿದೆ',
+                available: 'ಲಭ್ಯವಿದೆ',
+                in5mins: '5 ನಿಮಿಷಗಳಲ್ಲಿ',
+                busy: 'ಕಾರ್ಯನಿರತ',
+                reportStatus: 'ಸ್ಥಿತಿಯನ್ನು ತಿಳಿಸಿ',
+                howCrowded: 'ಬಸ್ನಲ್ಲಿ ಜನಸಂದಣಿ ಇದೆಯೇ?',
+                helpStudents: 'ಸ್ಥಿತಿಯನ್ನು ವರದಿ ಮಾಡುವ ಮೂಲಕ ಸಹ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಸಹಾಯ ಮಾಡಿ',
+                thanksReport: 'ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ವಿದ್ಯಾರ್ಥಿ ವರದಿಯನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ.',
+                lastReport: 'ಕಳೆದ 1 ಗಂಟೆಯಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿ ವರದಿಗಳು',
+                type: 'ವಿಧ',
+                auto: 'ಆಟೋ ರಿಕ್ಷಾ',
+                car: 'ಖಾಸಗಿ ಕಾರ್',
+                added: 'ಸೇರಿಸಲಾಗಿದೆ',
+                active: 'ಸಕ್ರಿಯ',
+                waitlist: 'ಕಾಯುವ ಪಟ್ಟಿ',
+                pending: 'ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ',
+                crowdLevel: 'ಪ್ರಸ್ತುತ ಜನಸಂದಣಿ ಮಟ್ಟ',
+                viewPrivate: 'ಖಾಸಗಿ ಸಾರಿಗೆ ವೀಕ್ಷಿಸಿ',
+                reportStatusBtn: '📢 ಸ್ಥಿತಿ ವರದಿ ಮಾಡಿ',
+                emptySeats: '🟢 ಖಾಲಿ — ಸಾಕಷ್ಟು ಸೀಟುಗಳಿವೆ',
+                lowSeats: '🟡 ಕಡಿಮೆ — ಕೆಲವು ಸೀಟುಗಳಿವೆ',
+                modStanding: '🟠 ಮಧ್ಯಮ — ನಿಲ್ಲಲು ಜಾಗವಿದೆ',
+                highCrowded: '🔴 ಹೆಚ್ಚು — ತುಂಬಾ ಜನಸಂದಣಿ',
+                packedNoRoom: '⛔ ತುಂಬಿದೆ — ಜಾಗವೇ ಇಲ್ಲ'
+            }
+        };
+
+        let currentLang = 'en';
+
+        // Data Store
+        const schools = [
+            { name: 'Springdale High School', busCount: 15, location: 'Sector 4, North City', status: 'Active' },
+            { name: 'St. Peters Academy', busCount: 8, location: 'Riverside Drive', status: 'Active' },
+            { name: 'Green Valley International', busCount: 22, location: 'Old Town Road', status: 'Active' },
+            { name: 'Modern Public School', busCount: 10, location: 'Railway Colony', status: 'Active' },
+            { name: 'Cambridge Hall', busCount: 6, location: 'West Avenue', status: 'Active' },
+            { name: 'Global Indian School', busCount: 18, location: 'Tech Park', status: 'Active' },
+            { name: 'Little Flowers School', busCount: 5, location: 'Sunrise Point', status: 'Active' },
+            { name: 'Oxford Grammar', busCount: 14, location: 'Hill View', status: 'Active' }
+        ];
+
+        const localAreas = [
+            'Green Park', 'Sector 4', 'Old Town', 'Rajaji Circle', 'HSR Block', 
+            'Lake Side', 'Riverside', 'Main Market', 'Railway Colony', 'Sunrise Point',
+            'East Gate', 'West Avenue', 'University Road', 'Tech Park', 'Hill View'
+        ];
+
+        const altServices = [
+            { name: 'Raju Auto Service', type: 'auto', phone: '9876543210', fare: '₹80–100' },
+            { name: 'Kiran Rickshaw', type: 'auto', phone: '9888888888', fare: '₹70–90' },
+            { name: 'Mahesh Private Car', type: 'car', phone: '9777777777', fare: '₹120–150' },
+            { name: 'City Car Service', type: 'car', phone: '9122334455', fare: '₹100–130' }
+        ];
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Global Headers
+            document.querySelector('#splash h1').innerText = t.appTitle;
+            document.querySelector('#splash p').innerText = t.safetyFirst;
+            
+            // School Select
+            document.querySelector('#school-select-content h2').innerText = t.findSchool;
+            document.querySelector('#school-select-content p').innerText = t.searchSchool;
+            document.querySelector('#school-select-content .search-bar').placeholder = '🔍 ' + t.searchSchool;
+            document.querySelector('#school-select-content div p').innerText = t.noSchool;
+            document.querySelector('#school-select-content div button').innerText = t.addNewSchool;
+            
+            // Navigation
+            document.querySelector('#nav-routes .nav-label').innerText = t.routes;
+            document.querySelector('#nav-alternatives .nav-label').innerText = t.private;
+            document.querySelector('#nav-add .nav-label').innerText = t.join;
+            
+            // Routes
+            document.querySelector('#routes-content header span').innerText = t.change;
+            document.querySelector('#routes-content header p').innerText = t.busRoutes + ' - ' + t.morningShift;
+            document.querySelector('#routes-content .search-bar').placeholder = '🔍 ' + t.searchRoutes;
+            
+            // Alternatives
+            document.querySelector('#alternatives-content h2').innerText = t.alternatives;
+            document.querySelector('#alternatives-content .add-btn-small').innerText = t.addService;
+            document.querySelector('#alternatives-content p').innerText = t.privateTransport;
+            document.querySelector('#alternatives-content .search-bar').placeholder = '🔍 ' + t.searchCarAuto;
+            
+            // Add School Form
+            document.querySelector('#add-school-content h2').innerText = t.registerSchool;
+            document.querySelector('#add-school-content p').innerText = t.registerSchoolSub;
+            document.querySelectorAll('#add-school-content .form-label')[0].innerText = t.schoolName;
+            document.querySelectorAll('#add-school-content .form-label')[1].innerText = t.numBuses;
+            document.querySelectorAll('#add-school-content .form-label')[2].innerText = t.areasServed;
+            document.querySelectorAll('#add-school-content .form-label')[3].innerText = t.adminEmail;
+            document.querySelector('#add-school-content .submit-btn').innerText = t.regBtn;
+            document.querySelector('#add-school-content div p').innerText = t.verifyNote;
+            
+            // Add Service Form
+            document.querySelector('#add-service-content h2').innerText = t.registerDriver;
+            document.querySelector('#add-service-content p').innerText = t.registerDriverSub;
+            document.querySelectorAll('#add-service-content .form-label')[0].innerText = t.driverName;
+            document.querySelectorAll('#add-service-content .form-label')[1].innerText = t.vehicleType;
+            document.querySelectorAll('#add-service-content .form-label')[2].innerText = t.phone;
+            document.querySelectorAll('#add-service-content .form-label')[3].innerText = t.estFare;
+            document.querySelector('#add-service-content .submit-btn').innerText = t.joinNet;
+            document.querySelector('#add-service-content div p').innerText = t.visibilityNote;
+            
+            // Detail View
+            document.querySelector('#detail-view p').innerText = t.crowdLevel;
+            document.querySelector('#report-count').innerText = "6 " + t.lastReport;
+            document.querySelector('#detail-view button[onclick*="alternatives"]').innerText = "🚕 " + t.viewPrivate;
+            document.querySelector('.report-btn').innerText = t.reportStatusBtn;
+            
+            // Bottom Sheet
+            document.querySelector('#bottom-sheet .sheet-title').innerText = t.howCrowded;
+            document.querySelector('#bottom-sheet .sheet-sub').innerText = t.helpStudents;
+            document.querySelectorAll('.level-btn')[0].innerText = t.emptySeats;
+            document.querySelectorAll('.level-btn')[1].innerText = t.lowSeats;
+            document.querySelectorAll('.level-btn')[2].innerText = t.modStanding;
+            document.querySelectorAll('.level-btn')[3].innerText = t.highCrowded;
+            document.querySelectorAll('.level-btn')[4].innerText = t.packedNoRoom;
+            
+            // Refresh Dynamic Content
+            initSchools();
+            initAlternatives();
+            if(document.getElementById('routes-content').classList.contains('show')) {
+                const schoolName = document.getElementById('current-school-name').innerText.replace('🏫 ', '');
+                selectSchool(schoolName);
+            }
+        }
+
+        // Splash screen delay
+        setTimeout(() => {
+            const splash = document.getElementById('splash');
+            if(splash) {
+                splash.style.opacity = '0';
+                setTimeout(() => splash.style.display = 'none', 300);
+            }
+        }, 800);
+
+        function openDetail(name, level) {
+            document.getElementById('detail-title').innerText = name;
+            document.getElementById('detail-view').classList.add('show');
+            updateMeter(level);
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-view').classList.remove('show');
+            const fill = document.getElementById('meter-fill');
+            fill.style.strokeDashoffset = '424';
+        }
+
+        function updateMeter(percent) {
+            const t = translations[currentLang];
+            const fill = document.getElementById('meter-fill');
+            const val = document.getElementById('meter-percent');
+            const status = document.getElementById('meter-status');
+            
+            const offset = 424 - (424 * (percent / 100));
+            fill.style.strokeDashoffset = offset;
+            val.innerText = percent + '%';
+            
+            let color = '#4CAF50';
+            let label = t.empty;
+            if (percent > 20) { color = '#8BC34A'; label = t.empty; }
+            if (percent > 40) { color = '#FF9800'; label = t.moderate; }
+            if (percent > 70) { color = '#F44336'; label = t.high; }
+            if (percent > 85) { color = '#B71C1C'; label = t.packed; }
+            
+            fill.style.stroke = color;
+            status.innerText = label;
+            status.style.color = color;
+        }
+
+        function showSheet() {
+            document.getElementById('bottom-sheet-overlay').classList.add('show');
+            document.getElementById('bottom-sheet').classList.add('show');
+        }
+
+        function hideSheet() {
+            document.getElementById('bottom-sheet-overlay').classList.remove('show');
+            document.getElementById('bottom-sheet').classList.remove('show');
+        }
+
+        function submitReport(val, labelKey, color) {
+            const t = translations[currentLang];
+            updateMeter(val);
+            hideSheet();
+            alert("✅ " + t.thanksReport);
+            document.getElementById('report-count').innerText = "6 " + t.lastReport;
+        }
+
+        function submitAddSchool() {
+            const t = translations[currentLang];
+            const inputs = document.querySelectorAll('#add-school-content .form-input');
+            const name = inputs[0].value;
+            const count = parseInt(inputs[1].value);
+            const location = inputs[2].value;
+            
+            if(name && count && location) {
+                const newSchool = { name, busCount: count, location, status: 'Added' };
+                schools.push(newSchool);
+                initSchools();
+                alert(`🎉 ${t.regSuccess}`);
+                inputs.forEach(i => i.value = '');
+                switchTab('school-select');
+            } else {
+                alert("⚠️ Please fill all fields.");
+            }
+        }
+
+        function submitAddService() {
+            const t = translations[currentLang];
+            const name = document.getElementById('driver-name').value;
+            const typeValue = document.getElementById('vehicle-type').value;
+            const phone = document.getElementById('driver-phone').value;
+            const fare = document.getElementById('driver-fare').value;
+            
+            if(name && phone) {
+                const newService = { name, type: typeValue === 'Private Car' ? 'car' : 'auto', phone, fare };
+                altServices.push(newService);
+                initAlternatives();
+                alert(`🎉 Welcome ${name}!`);
+                document.getElementById('driver-name').value = '';
+                document.getElementById('driver-phone').value = '';
+                document.getElementById('driver-fare').value = '';
+                switchTab('alternatives');
+            } else {
+                alert("⚠️ Please provide name and phone.");
+            }
+        }
+
+        function initAlternatives() {
+            const t = translations[currentLang];
+            const list = document.getElementById('alternatives-list');
+            list.innerHTML = '';
+            altServices.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'route-card';
+                card.onclick = () => window.location.href = 'tel:' + s.phone;
+                card.innerHTML = `
+                    <div class="route-header">
+                        <div class="route-name">${s.name}</div>
+                        <div class="badge empty">${t.available}</div>
+                    </div>
+                    <div class="route-info">${t.type}: ${s.type === 'car' ? t.car : t.auto}</div>
+                    <div class="route-time">📞 ${s.phone}</div>
+                    <div style="margin-top: 10px; font-size: 14px; color: var(--primary); font-weight: 500;">${t.estFare}: ${s.fare || '₹--'}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function selectSchool(school) {
+            const t = translations[currentLang];
+            const name = typeof school === 'string' ? school : school.name;
+            const count = typeof school === 'string' ? (schools.find(s => s.name === name)?.busCount || 5) : school.busCount;
+            
+            document.getElementById('current-school-name').innerText = "🏫 " + name;
+            
+            const container = document.querySelector('#routes-content .route-list');
+            container.innerHTML = '';
+            
+            for(let i = 1; i <= count; i++) {
+                const area = localAreas[(i - 1) % localAreas.length];
+                const crowd = Math.floor(Math.random() * 95) + 5;
+                const time = (7 + Math.floor(i / 10)) + ":" + ((i * 5) % 60).toString().padStart(2, '0') + " AM";
+                
+                let badgeClass = 'empty';
+                let badgeText = t.empty;
+                let color = 'var(--empty)';
+                if(crowd > 40) { badgeClass = 'moderate'; badgeText = t.moderate; color = 'var(--moderate)'; }
+                if(crowd > 75) { badgeClass = 'high'; badgeText = t.high; color = 'var(--high)'; }
+                if(crowd > 90) { badgeClass = 'high'; badgeText = t.packed; color = 'var(--packed)'; }
+
+                const card = document.createElement('div');
+                card.className = 'route-card';
+                card.onclick = () => openDetail(`${t.bus} ${i} – ${area}`, crowd);
+                card.innerHTML = `
+                    <div class="route-header">
+                        <div class="route-name">${t.bus} ${i} – ${area}</div>
+                        <div class="badge ${badgeClass}">${badgeText}</div>
+                    </div>
+                    <div class="route-info">${area} → ${name}</div>
+                    <div class="route-time">🕐 ${time}</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: ${crowd}%; background: ${color};"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+            
+            switchTab('routes');
+        }
+
+        function initSchools() {
+            const t = translations[currentLang];
+            const list = document.getElementById('school-list');
+            list.innerHTML = '';
+            schools.forEach((s, index) => {
+                const card = document.createElement('div');
+                card.className = 'route-card';
+                card.onclick = () => selectSchool(s);
+                const statusText = s.status === 'Active' ? t.active : (s.status === 'Waitlist' ? t.waitlist : (s.status === 'Added' ? t.added : t.pending));
+                card.innerHTML = `
+                    <div class="route-header">
+                        <div class="route-name">${index + 1}. ${s.name}</div>
+                        <div class="badge ${s.status === 'Waitlist' ? 'moderate' : 'empty'}">${statusText}</div>
+                    </div>
+                    <div class="route-info">📍 ${s.location} (${s.busCount} ${t.bus})</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function switchTab(tab) {
+            closeDetail();
+            document.querySelectorAll('.app-page').forEach(p => p.classList.remove('show'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            if (tab === 'routes') {
+                document.getElementById('routes-content').classList.add('show');
+                document.getElementById('nav-routes').classList.add('active');
+            } else if (tab === 'alternatives') {
+                document.getElementById('alternatives-content').classList.add('show');
+                document.getElementById('nav-alternatives').classList.add('active');
+            } else if (tab === 'add') {
+                document.getElementById('add-school-content').classList.add('show');
+                document.getElementById('nav-add').classList.add('active');
+            } else if (tab === 'school-select') {
+                document.getElementById('school-select-content').classList.add('show');
+            } else if (tab === 'add-service') {
+                document.getElementById('add-service-content').classList.add('show');
+            }
+        }
+
+        function filterSchools(query) {
+            const cards = document.querySelectorAll('#school-list .route-card');
+            const lowerQuery = query.toLowerCase();
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(lowerQuery) ? 'block' : 'none';
+            });
+        }
+
+        function filterRoutes(query) {
+            const cards = document.querySelectorAll('#routes-content .route-card');
+            const lowerQuery = query.toLowerCase();
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(lowerQuery) ? 'block' : 'none';
+            });
+        }
+
+        function filterAlternatives(query) {
+            const cards = document.querySelectorAll('#alternatives-content .route-card');
+            const lowerQuery = query.toLowerCase();
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(lowerQuery) ? 'block' : 'none';
+            });
+        }
+
+        // Initialize on load
+        initSchools();
+    </script>
+</body>
+</html>
